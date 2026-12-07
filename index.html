@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <title>Happy Hookers Golf Society</title>
-  <meta name="description" content="Upcoming games, tee times and photos for the Happy Hookers golf social club.">
+  <meta name="description" content="Upcoming games, standings, results and photos for the Happy Hookers golf social club.">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -22,6 +22,7 @@
     <h1 class="club-name">Happy Hookers</h1>
     <p class="tagline">Golf, banter, and the occasional decent shot.</p>
   </div>
+  <a class="btn btn-cta hero-cta" href="#submit">Submit card</a>
 </header>
 
 <input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
@@ -32,7 +33,8 @@
   <div class="nav-list" role="tablist">
     <button class="tab-btn active" role="tab" data-tab="home" aria-selected="true">Home</button>
     <button class="tab-btn" role="tab" data-tab="games" aria-selected="false">Upcoming Games</button>
-    <button class="tab-btn" role="tab" data-tab="winners" aria-selected="false">Winners</button>
+    <button class="tab-btn" role="tab" data-tab="standings" aria-selected="false">Standings</button>
+    <button class="tab-btn" role="tab" data-tab="results" aria-selected="false">Results</button>
     <button class="tab-btn" role="tab" data-tab="news" aria-selected="false">News</button>
     <button class="tab-btn" role="tab" data-tab="photos" aria-selected="false">Photos</button>
   </div>
@@ -49,6 +51,12 @@
       </span>
       <span class="countdown-value" id="countdown">—</span>
     </div>
+    <div class="home-actions">
+      <a class="btn btn-cta" href="#submit">Submit your card</a>
+      <a class="btn" href="#standings">Order of merit</a>
+      <a class="btn" href="#results">Latest results</a>
+    </div>
+    <div id="home-latest" aria-live="polite"></div>
   </section>
 
   <section id="games" class="tab-content" role="tabpanel">
@@ -58,10 +66,32 @@
     </div>
   </section>
 
-  <section id="winners" class="tab-content" role="tabpanel">
-    <h2>Winners</h2>
+  <section id="standings" class="tab-content" role="tabpanel">
+    <h2>Standings</h2>
+    <div id="standings-body" aria-live="polite">
+      <p class="muted">Loading standings…</p>
+    </div>
+  </section>
+
+  <section id="results" class="tab-content" role="tabpanel">
+    <h2>Results</h2>
+    <div id="results-body" aria-live="polite">
+      <p class="muted">Loading results…</p>
+    </div>
+    <h3 class="archive-heading">Earlier winners</h3>
     <div class="winners-list" id="winners-list" aria-live="polite">
       <p class="muted">Loading winners…</p>
+    </div>
+  </section>
+
+  <section id="player" class="tab-content" role="tabpanel">
+    <div id="player-body" aria-live="polite"></div>
+  </section>
+
+  <section id="submit" class="tab-content" role="tabpanel">
+    <h2>Submit your card</h2>
+    <div id="submit-body" aria-live="polite">
+      <p class="muted">Loading…</p>
     </div>
   </section>
 
@@ -99,6 +129,8 @@
   <button class="lightbox-btn lightbox-next" id="lightbox-next" aria-label="Next photo">&rsaquo;</button>
 </div>
 
+<script src="js/config.js?v=__VERSION__" defer></script>
+<script src="js/scoring.js?v=__VERSION__" defer></script>
 <script src="app.js?v=__VERSION__" defer></script>
 </body>
 </html>

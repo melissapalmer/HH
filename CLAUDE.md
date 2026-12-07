@@ -7,17 +7,23 @@ the user gives feedback that should stick across sessions.
 ## Stack rules — non-negotiable
 
 - **Plain HTML/CSS/JS only.** No frameworks (no React/Vue/Svelte/jQuery), no
-  bundlers, no npm. Three files: `index.html`, `styles.css`, `app.js`.
+  bundlers, no npm. Core files: `index.html`, `styles.css`, `app.js`, plus
+  `js/config.js` (Apps Script URL) and `js/scoring.js` (shared scoring engine).
+- **`js/scoring.js` is shared with Apps Script.** `apps-script/Scoring.gs` must
+  stay an exact copy — edit `js/scoring.js`, run `tools/sync-scoring.sh`, then
+  `node --test tests/*.test.js`. No `?.` / `??` in that file (Apps Script V8).
 - **No build step.** Files served directly by GitHub Pages. Anything you add
   must work as-is when opened over HTTP.
 - **No external runtime dependencies** beyond the existing Google Fonts link
-  (Anton + Inter). Don't pull in icon libraries, UI kits, analytics, etc.
+  (Anton + Inter) and the club's own Apps Script web app (`js/config.js`
+  `apiUrl`), which serves standings/results and receives score cards. Don't pull in icon libraries, UI kits, analytics, etc.
   unless the user explicitly asks.
 
 ## Design rules
 
 - **Palette is locked: black + `#2c76af`.** Don't introduce a third accent
-  colour without asking.
+  colour without asking. Exception (approved): gold / silver / bronze
+  (`--gold`, `--silver`, `--bronze`) for 1st/2nd/3rd medals only.
 - **Mobile-first, always.** Most members view on phones. After any UI change,
   mentally walk through 360px / 390px / 768px before declaring done. The
   failure mode to avoid: a layout that "works" on desktop but overflows or
@@ -28,12 +34,14 @@ the user gives feedback that should stick across sessions.
 - **Use `100dvh`/`100dvw` (not `vh`/`vw`) for full-screen overlays** so iOS
   Safari's URL bar doesn't clip the lightbox.
 - **Layout is tab-based**, not anchor-scrolling. Tabs are Home, Upcoming Games,
-  Winners, News, Photos. The countdown lives in the Home tab.
+  Standings, Results, News, Photos (plus the hidden routes `#submit` and
+  `#player/<id>`). Results replaced Winners; the 2026 `winners.csv` list is
+  shown under Results as "Earlier winners", and old `#winners` links go to Results. The countdown lives in the Home tab.
   (A Tee Times tab existed briefly but was removed — the user gets tee times
   the Friday before each game, so a permanent on-site section was overkill.
-  A Handicaps tab was also built and rolled back — handicaps are still
-  tracked in the master `.xlsm` and the user decided a public on-site list
-  wasn't needed yet. Don't reintroduce either without asking.)
+  A Handicaps tab was also built and rolled back — the user decided a public
+  on-site list wasn't needed. From 2027 handicaps are worked out in the Google
+  Sheet and only shown per player/game; still no standalone Handicaps tab. Don't reintroduce either without asking.)
 - **The hero is compact** — logo on the left, club name + tagline on the
   right. Don't restore the big stacked centred hero.
 
@@ -54,6 +62,13 @@ the user gives feedback that should stick across sessions.
 - **Footer is the random golf quote only.** Don't add the patch image back or
   re-add a "Happy Hookers Golf Society" credit line — both were explicitly
   removed.
+- **From 2027 the schedule comes from the Google Sheet** (Games tab, via the
+  Apps Script). `data/games.csv` is the fallback and still shows when the Sheet
+  is unreachable; for the same date the Sheet wins.
+- **Scores, members, handicaps live in the Google Sheet**, not in CSVs. The
+  admin guide is `apps-script/README.md`. **Never commit the club PIN** (it is
+  only in the Sheet's Settings tab) and never send contacts / ID numbers /
+  dates of birth to the site — `siteBundle()` only exposes public fields.
 - **The 2026 schedule is curated** by the user (mostly last Saturdays, some
   exceptions called out in the `notes` column). Don't auto-generate dates —
   copy what the user gives. `data/games.csv` columns:
@@ -78,6 +93,10 @@ the user gives feedback that should stick across sessions.
   `http://localhost:8765/`. The site uses `fetch()` to load CSVs, which
   browsers block on `file://` — never tell the user to "just double-click
   index.html". Always run a server.
+- **`?mock`** (`http://localhost:8765/?mock`) uses `data/sample-api.json`
+  (a made-up season, regenerate with `node tools/make-sample.js`) instead of
+  the Apps Script, so Standings/Results/Submit can be checked offline. In mock
+  mode PIN `0000` simulates a wrong PIN.
 
 ## Git & deploy
 

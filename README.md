@@ -8,9 +8,11 @@ Almost everything you'll change lives in the `data/` folder. Open these in a spr
 
 | File | What it controls |
 |---|---|
-| `data/games.csv` | Upcoming games — `date, day, time, location, notes` |
+| `data/games.csv` | Upcoming games — `date, day, time, location, notes` (2027: fallback only; games come from the Google Sheet) |
 | `data/news.csv` | Short dated notes (welcome-backs, club announcements, etc.) — `date,author,text`, newest shown first |
-| `data/winners.csv` | Monthly winners — `date,event,winner,score,notes`, newest shown first |
+| `data/winners.csv` | Past monthly winners (any year) — `date,event,winner,score,notes`; shown on **About Us ▸ Honours board**, grouped by year. From 2027 the Sheet adds winners itself |
+| `data/history.txt` | **About Us ▸ History** — plain text, blank line between paragraphs, `# ` for a heading |
+| `data/sponsors.csv` | **About Us ▸ Sponsors** — `name,url,logo,blurb` (logo = path under `images/`) |
 | `data/photos.csv` | One row per photo: `filename,date,event,caption` (filename must exist in `images/photos/`). Photos group by year, then by `event` |
 
 Adding a new photo:
@@ -19,6 +21,20 @@ Adding a new photo:
    `2026-05-club-champs.jpg,2026-05-30,Club Champs day,Maple Ridge winners shot`
    (`event` groups multiple shots from the same outing; `caption` is per-photo and optional.)
 3. Commit + push.
+
+## 2027 scoring (Google Sheet + Submit card)
+
+From 2027 the season lives in a Google Sheet with an Apps Script attached.
+Players enter their full 18-hole card on the site (**Submit card**, club PIN), and the
+**Standings**, **Results** and player pages update by themselves: Stableford points,
+count-out (back 9 ▸ last 6 ▸ last 3 ▸ last hole), log points, order of merit,
+best average and attendance.
+
+- Admin guide (setup, every game, new members, new season): [`apps-script/README.md`](apps-script/README.md)
+- The agreed plan: [`docs/2027-scoring-plan.md`](docs/2027-scoring-plan.md)
+- Scoring engine: `js/scoring.js` (copied to `apps-script/Scoring.gs` by `tools/sync-scoring.sh`)
+- Tests: `node --test tests/*.test.js`
+- Preview without Google: <http://localhost:8765/?mock> (made-up season from `data/sample-api.json`)
 
 ## Previewing locally
 
@@ -86,10 +102,22 @@ git push
 HH/
 ├── index.html          # Page markup (hero, tab nav, four tab panels, lightbox)
 ├── styles.css          # Black + #2c76af palette, mobile-first, tab styles
-├── app.js              # CSV loader, tab switcher, countdown, photo lightbox
+├── app.js              # CSV loader, tab switcher, countdown, photo lightbox, standings/results/submit
+├── js/
+│   ├── config.js       # Apps Script web-app URL
+│   ├── scoring.js      # Scoring engine (shared with Apps Script)
+│   └── demo-season.js  # Made-up season for tests / mock preview
+├── apps-script/        # Google Sheet scripts + admin guide (README.md)
+├── tests/              # node --test tests/*.test.js
+├── tools/              # sync-scoring.sh, make-sample.js
+├── docs/               # 2027 scoring plan
 ├── data/
 │   ├── games.csv
 │   ├── news.csv
+│   ├── winners.csv
+│   ├── history.txt
+│   ├── sponsors.csv
+│   ├── sample-api.json # mock season for ?mock
 │   └── photos.csv
 ├── images/
 │   ├── logo.jpg        # Original line-art logo

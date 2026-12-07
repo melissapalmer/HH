@@ -10,7 +10,9 @@ Almost everything you'll change lives in the `data/` folder. Open these in a spr
 |---|---|
 | `data/games.csv` | Upcoming games — `date, day, time, location, notes` (2027: fallback only; games come from the Google Sheet) |
 | `data/news.csv` | Short dated notes (welcome-backs, club announcements, etc.) — `date,author,text`, newest shown first |
-| `data/winners.csv` | 2026 monthly winners — `date,event,winner,score,notes`; shown under Results as "Earlier winners" |
+| `data/winners.csv` | Past monthly winners (any year) — `date,event,winner,score,notes`; shown on **About Us ▸ Honours board**, grouped by year. From 2027 the Sheet adds winners itself |
+| `data/history.txt` | **About Us ▸ History** — plain text, blank line between paragraphs, `# ` for a heading |
+| `data/sponsors.csv` | **About Us ▸ Sponsors** — `name,url,logo,blurb` (logo = path under `images/`) |
 | `data/photos.csv` | One row per photo: `filename,date,event,caption` (filename must exist in `images/photos/`). Photos group by year, then by `event` |
 
 Adding a new photo:
@@ -113,6 +115,8 @@ HH/
 │   ├── games.csv
 │   ├── news.csv
 │   ├── winners.csv
+│   ├── history.txt
+│   ├── sponsors.csv
 │   ├── sample-api.json # mock season for ?mock
 │   └── photos.csv
 ├── images/

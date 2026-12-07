@@ -674,3 +674,69 @@ h3 { font-size: clamp(1.1rem, 3.5vw, 1.4rem); color: var(--accent); }
   .holes { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(9, auto); grid-auto-flow: column; column-gap: 1rem; }
   .hole.back-nine { margin-top: 0; }
 }
+
+/* =====================================================================
+   About Us: dropdown menu, History, Honours board, Sponsors
+   ===================================================================== */
+.nav-group { display: block; }
+.nav-parent { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.caret {
+  display: inline-block; width: 0; height: 0;
+  border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid currentColor;
+  transition: transform .2s ease;
+}
+.nav-group.open .caret { transform: rotate(180deg); }
+/* phones (inside the ☰ menu): sub-menu opens inline, indented */
+.nav-sub { display: none; flex-direction: column; background: #050505; }
+.nav-group.open .nav-sub { display: flex; }
+.sub-btn { padding-left: calc(var(--pad-x) + 1.25rem); font-weight: 500; }
+
+@media (min-width: 720px) {
+  .nav-group { position: relative; display: inline-block; }
+  .nav-parent { display: inline-flex; justify-content: center; }
+  .nav-sub {
+    position: absolute; top: 100%; left: 0; z-index: 60;
+    margin-top: 6px; min-width: 13rem; padding: 6px;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  }
+  /* invisible bridge so the menu doesn't close while the mouse crosses the gap */
+  .nav-sub::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+  .nav-sub .sub-btn {
+    width: 100%; text-align: left; padding: 10px 14px; min-height: 44px;
+    background: transparent; border-radius: 6px; font-weight: 600;
+  }
+  .nav-sub .sub-btn:hover, .nav-sub .sub-btn:focus-visible { background: rgba(44, 118, 175, 0.25); }
+  .nav-sub .sub-btn.active { background: var(--accent); color: #fff; }
+}
+@media (min-width: 720px) and (hover: hover) {
+  .nav-group:hover .nav-sub { display: flex; }
+}
+
+/* History */
+.history-body { max-width: 65ch; }
+.history-body h3 { margin: 0 0 0.75rem; }
+.history-body p { line-height: 1.65; margin: 0 0 1rem; }
+.history-body .signoff { color: var(--accent); font-style: italic; font-weight: 600; }
+
+/* Honours board */
+.honours-year { margin: 1rem 0 0; font-family: 'Anton', Impact, sans-serif; letter-spacing: 0.03em; }
+.winners-list .honours-year:first-child { margin-top: 0; }
+
+/* Sponsors */
+.sponsor-list { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+.sponsor-card {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+  background: var(--bg-elev); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  border-radius: 10px; padding: 1rem;
+}
+.sponsor-logo { display: inline-block; background: #fff; padding: 0.6rem 0.9rem; border-radius: 8px; line-height: 0; }
+.sponsor-logo img { width: clamp(140px, 32vw, 200px); height: auto; }
+.sponsor-body { flex: 1 1 12rem; min-width: 0; }
+.sponsor-name { font-weight: 700; font-size: 1.05rem; }
+.sponsor-name a { color: var(--text); }
+.sponsor-name a:hover, .sponsor-name a:focus-visible { color: var(--accent); }
+.sponsor-body p { margin: 0.35rem 0 0; }
+@media (min-width: 720px) {
+  .sponsor-list { grid-template-columns: repeat(2, 1fr); }
+}

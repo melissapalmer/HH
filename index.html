@@ -36,7 +36,15 @@
     <button class="tab-btn" role="tab" data-tab="standings" aria-selected="false">Standings</button>
     <button class="tab-btn" role="tab" data-tab="results" aria-selected="false">Results</button>
     <button class="tab-btn" role="tab" data-tab="news" aria-selected="false">News</button>
-    <button class="tab-btn" role="tab" data-tab="photos" aria-selected="false">Photos</button>
+    <div class="nav-group" id="nav-about">
+      <button class="tab-btn nav-parent" type="button" aria-expanded="false" aria-controls="nav-about-menu">About Us <span class="caret" aria-hidden="true"></span></button>
+      <div class="nav-sub" id="nav-about-menu">
+        <button class="tab-btn sub-btn" role="tab" data-tab="history" aria-selected="false">History</button>
+        <button class="tab-btn sub-btn" role="tab" data-tab="honours" aria-selected="false">Honours board</button>
+        <button class="tab-btn sub-btn" role="tab" data-tab="photos" aria-selected="false">Photos</button>
+        <button class="tab-btn sub-btn" role="tab" data-tab="sponsors" aria-selected="false">Sponsors</button>
+      </div>
+    </div>
   </div>
 </nav>
 
@@ -78,10 +86,7 @@
     <div id="results-body" aria-live="polite">
       <p class="muted">Loading results…</p>
     </div>
-    <h3 class="archive-heading">Earlier winners</h3>
-    <div class="winners-list" id="winners-list" aria-live="polite">
-      <p class="muted">Loading winners…</p>
-    </div>
+    <p class="table-note">Winners from earlier years are on the <a href="#honours">Honours board</a>.</p>
   </section>
 
   <section id="player" class="tab-content" role="tabpanel">
@@ -99,6 +104,28 @@
     <h2>News</h2>
     <div class="news-list" id="news-list" aria-live="polite">
       <p class="muted">Loading news…</p>
+    </div>
+  </section>
+
+  <section id="history" class="tab-content" role="tabpanel">
+    <h2>History</h2>
+    <div class="history-body" id="history-body" aria-live="polite">
+      <p class="muted">Loading history…</p>
+    </div>
+  </section>
+
+  <section id="honours" class="tab-content" role="tabpanel">
+    <h2>Honours board</h2>
+    <div class="winners-list" id="winners-list" aria-live="polite">
+      <p class="muted">Loading winners…</p>
+    </div>
+  </section>
+
+  <section id="sponsors" class="tab-content" role="tabpanel">
+    <h2>Sponsors</h2>
+    <p class="welcome">With thanks to the businesses who support the Happy Hookers.</p>
+    <div class="sponsor-list" id="sponsor-list" aria-live="polite">
+      <p class="muted">Loading sponsors…</p>
     </div>
   </section>
 

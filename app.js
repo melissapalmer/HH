@@ -249,19 +249,30 @@
     });
   }
 
-  // -------- Winners --------
+  // -------- Honours board (About Us) --------
+  // data/winners.csv (past years, typed by hand) + winners worked out by the Sheet (2027 on).
+  // Same date in both: the Sheet wins. Grouped by year, newest first.
   async function renderWinners() {
     const list = $('#winners-list');
     const rows = await loadCSV('data/winners.csv');
-    if (rows === null) { list.innerHTML = `<p class="muted">Couldn't load winners.csv.</p>`; return; }
-    if (!rows.length) { list.innerHTML = `<p class="muted">No winners recorded yet.</p>`; return; }
-
-    const items = rows
+    const fromSheet = playedGames().filter(g => g.result.first.length).map(g => {
+      const w = g.result.board.find(c => g.result.first.includes(c.name));
+      return { date: g.date, event: g.course, winner: g.result.first.join(' & '),
+               score: w ? `${w.points} pts` : '', notes: g.result.winReason || '' };
+    });
+    const sheetDates = new Set(fromSheet.map(r => r.date));
+    const items = (rows || []).filter(r => r.winner && !sheetDates.has(r.date)).concat(fromSheet)
       .map(r => ({ ...r, _dt: parseGameDateTime(r.date, '') }))
-      .filter(r => r._dt && r.winner)
+      .filter(r => r._dt)
       .sort((a, b) => b._dt - a._dt);
-
-    list.innerHTML = items.map(r => `
+    if (!items.length) {
+      list.innerHTML = `<p class="muted">${rows === null ? "Couldn't load winners.csv." : 'No winners recorded yet.'}</p>`;
+      return;
+    }
+    const years = [...new Set(items.map(r => r._dt.getFullYear()))];
+    list.innerHTML = years.map(y => `
+      <h3 class="honours-year">${y}</h3>
+      ${items.filter(r => r._dt.getFullYear() === y).map(r => `
       <article class="winner-item">
         <time datetime="${escapeHtml(r.date)}">${escapeHtml(formatShortDate(r._dt))}</time>
         <div class="winner-body">
@@ -269,8 +280,46 @@
           ${r.event ? `<div class="winner-event">${escapeHtml(r.event)}</div>` : ''}
           ${r.notes ? `<div class="winner-notes">${escapeHtml(r.notes)}</div>` : ''}
         </div>
-      </article>
-    `).join('');
+      </article>`).join('')}`).join('');
+  }
+
+  // -------- History (About Us) --------
+  // data/history.txt: paragraphs separated by a blank line; "# " = heading; "— " = sign-off.
+  async function renderHistory() {
+    const box = $('#history-body');
+    let text = null;
+    try { const r = await fetch('data/history.txt', { cache: 'no-cache' }); if (r.ok) text = await r.text(); } catch (e) { /* shown below */ }
+    if (text === null) { box.innerHTML = `<p class="muted">Couldn't load history.txt.</p>`; return; }
+    const blocks = text.replace(/\r/g, '').split(/\n\s*\n/).map(b => b.trim().replace(/\s*\n\s*/g, ' ')).filter(Boolean);
+    box.innerHTML = blocks.map(b => {
+      if (b.startsWith('# ')) return `<h3>${escapeHtml(b.slice(2))}</h3>`;
+      if (/^[—-]\s/.test(b)) return `<p class="signoff">${escapeHtml(b)}</p>`;
+      return `<p>${escapeHtml(b)}</p>`;
+    }).join('');
+  }
+
+  // -------- Sponsors (About Us) --------
+  // data/sponsors.csv: name,url,logo,blurb
+  async function renderSponsors() {
+    const list = $('#sponsor-list');
+    const rows = await loadCSV('data/sponsors.csv');
+    if (rows === null) { list.innerHTML = `<p class="muted">Couldn't load sponsors.csv.</p>`; return; }
+    const items = rows.filter(r => r.name);
+    if (!items.length) { list.innerHTML = `<p class="muted">No sponsors listed yet.</p>`; return; }
+    const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : '');
+    list.innerHTML = items.map(r => {
+      const url = safeUrl(r.url);
+      const logo = r.logo ? `<span class="sponsor-logo"><img src="${escapeHtml(r.logo)}" alt="${escapeHtml(r.name)}" loading="lazy"></span>` : '';
+      const name = url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.name)}</a>` : escapeHtml(r.name);
+      return `
+      <article class="sponsor-card">
+        ${url && logo ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">${logo}</a>` : logo}
+        <div class="sponsor-body">
+          <div class="sponsor-name">${name}</div>
+          ${r.blurb ? `<p class="muted">${escapeHtml(r.blurb)}</p>` : ''}
+        </div>
+      </article>`;
+    }).join('');
   }
 
   // -------- News --------
@@ -754,21 +803,26 @@
   }
 
   // -------- Tabs --------
-  const TABS = ['home', 'games', 'standings', 'results', 'news', 'photos', 'player', 'submit'];
+  const TABS = ['home', 'games', 'standings', 'results', 'news', 'history', 'honours', 'photos', 'sponsors', 'player', 'submit'];
 
   function switchTab(route) {
     // routes: "results", "player/M001"
     const [name0, arg] = String(route || '').split('/');
     let name = name0;
-    if (name === 'winners') name = 'results';          // old links
+    if (name === 'winners') name = 'honours';          // old links
     if (!TABS.includes(name)) name = 'home';
     if (name === 'player') renderPlayer(arg);
     if (name === 'submit') renderSubmit();
     const navName = name === 'player' ? 'standings' : name;
-    $$('.tab-btn').forEach(b => {
+    $$('.tab-btn[data-tab]').forEach(b => {
       const on = b.dataset.tab === navName;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    // a parent menu (About Us) is highlighted when one of its pages is showing; the dropdown closes
+    $$('.nav-group').forEach(grp => {
+      grp.querySelector('.nav-parent').classList.toggle('active', !!grp.querySelector(`[data-tab="${navName}"]`));
+      setGroupOpen(grp, false);
     });
     $$('.tab-content').forEach(p => p.classList.toggle('active', p.id === name));
     $('#nav-toggle').checked = false;
@@ -778,9 +832,28 @@
     showRandomQuote();
   }
 
+  function setGroupOpen(grp, open) {
+    grp.classList.toggle('open', open);
+    grp.querySelector('.nav-parent').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
   function wireNav() {
-    $$('.tab-btn').forEach(b => {
+    $$('.tab-btn[data-tab]').forEach(b => {
       b.addEventListener('click', () => switchTab(b.dataset.tab));
+    });
+    // About Us: tap/click opens and closes its sub-menu (inline on phones, dropdown on wider screens)
+    $$('.nav-group').forEach(grp => {
+      grp.querySelector('.nav-parent').addEventListener('click', e => {
+        e.stopPropagation();
+        setGroupOpen(grp, !grp.classList.contains('open'));
+      });
+    });
+    document.addEventListener('click', e => {
+      $$('.nav-group.open').forEach(grp => { if (!grp.contains(e.target)) setGroupOpen(grp, false); });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      $$('.nav-group.open').forEach(grp => { setGroupOpen(grp, false); grp.querySelector('.nav-parent').focus(); });
     });
     $('.logo')?.addEventListener('click', e => { e.preventDefault(); switchTab('home'); });
     window.addEventListener('hashchange', () => switchTab(decodeURIComponent(location.hash.slice(1))));
@@ -854,5 +927,7 @@
     await renderWinners();
     await renderNews();
     await renderPhotos();
+    await renderHistory();
+    await renderSponsors();
   });
 })();

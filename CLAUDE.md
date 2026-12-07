@@ -34,9 +34,11 @@ the user gives feedback that should stick across sessions.
 - **Use `100dvh`/`100dvw` (not `vh`/`vw`) for full-screen overlays** so iOS
   Safari's URL bar doesn't clip the lightbox.
 - **Layout is tab-based**, not anchor-scrolling. Tabs are Home, Upcoming Games,
-  Standings, Results, News, Photos (plus the hidden routes `#submit` and
-  `#player/<id>`). Results replaced Winners; the 2026 `winners.csv` list is
-  shown under Results as "Earlier winners", and old `#winners` links go to Results. The countdown lives in the Home tab.
+  Standings, Results, News, and an **About Us** drop-down (History, Honours
+  board, Photos, Sponsors), plus the hidden routes `#submit` and `#player/<id>`.
+  About Us opens inline inside the ☰ menu on phones and as a drop-down from
+  720px up. Results replaced Winners; past winners live on the Honours board
+  (old `#winners` links go there). The countdown lives in the Home tab.
   (A Tee Times tab existed briefly but was removed — the user gets tee times
   the Friday before each game, so a permanent on-site section was overkill.
   A Handicaps tab was also built and rolled back — the user decided a public
@@ -56,9 +58,16 @@ the user gives feedback that should stick across sessions.
   multiple photos sharing the same `event` and `date` render under one
   heading. Newest year and newest event come first. Don't flatten back to
   a single grid.
-- **Winners** live in `data/winners.csv` (`date,event,winner,score,notes`),
-  one row per month. Newest first. Score is optional (e.g. "38pts") and
-  notes is for context like "count out from Mike and Coenie".
+- **Honours board** = `data/winners.csv` (`date,event,winner,score,notes`,
+  one row per month, any year — past years can be added any time) plus the
+  winners the Google Sheet works out from 2027 (same date: the Sheet wins).
+  Grouped by year, newest first. Score is optional (e.g. "38pts") and notes is
+  for context like "count out from Mike and Coenie".
+- **History** text lives in `data/history.txt` (blank line between paragraphs,
+  `# ` = heading, `— ` = sign-off). It is the club's own write-up (Jerry
+  Maharaj, 1994–2015); don't rewrite it without asking.
+- **Sponsors** live in `data/sponsors.csv` (`name,url,logo,blurb`). The footer
+  supporter logo stays as well.
 - **Footer is the random golf quote only.** Don't add the patch image back or
   re-add a "Happy Hookers Golf Society" credit line — both were explicitly
   removed.
